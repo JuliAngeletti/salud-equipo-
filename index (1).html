@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salud del equipo</title>
+<style>
+:root{--navy:#053E97;--blue:#2179BC;--yellow:#E0A100;--sun:#FAB913;--ink:#1B2433;--muted:#5B6678;--line:#E3E8F0;--bg:#F4F6FA;--card:#fff;--bad:#C0392B;--good:#1E8449}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:var(--navy);color:#fff;padding:22px 32px 18px;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--sun)}
+header .org{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+header h1{margin:4px 0 2px;font-size:24px;font-weight:700}
+header .sub{opacity:.85;font-size:13px}
+.kpis{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:16px;display:grid;grid-template-columns:repeat(3,1fr)}
+.kpi{padding:18px 24px;border-right:1px solid var(--line);position:relative}
+.kpi:nth-child(3n){border-right:0}
+.kpi.main{padding:24px 24px 20px}
+.kpi.sec{border-top:1px solid var(--line);background:#FAFBFD}
+.kpi .lbl{font-size:13px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:6px}
+.kpi .val{font-weight:700;color:var(--navy);line-height:1;margin:10px 0 6px;font-variant-numeric:tabular-nums}
+.kpi.main .val{font-size:52px;letter-spacing:-1px}
+.kpi.sec .val{font-size:30px}
+.kpi .val small{font-size:16px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:4px}
+.kpi .ctx{font-size:12.5px;color:var(--muted)}
+.kpi .ctx b{color:var(--ink)}
+.info{display:inline-flex;width:16px;height:16px;border-radius:50%;border:1.5px solid #9AA7BA;color:#7A879B;font-size:10px;font-weight:700;align-items:center;justify-content:center;cursor:help}
+.info:hover{border-color:var(--navy);color:var(--navy)}
+@media(max-width:820px){.kpis{grid-template-columns:1fr}.kpi{border-right:0;border-bottom:1px solid var(--line)}}
+main{max-width:1180px;margin:0 auto;padding:24px 24px 40px}
+.old{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.tile{background:var(--card);border-radius:10px;padding:14px 16px;border:1px solid var(--line);border-top:4px solid var(--navy)}
+.tile .lbl{font-size:12px;color:var(--muted);font-weight:600}
+.tile .val{font-size:30px;font-weight:700;color:var(--navy);margin:4px 0 2px;line-height:1.1}
+.tile .val small{font-size:14px;font-weight:600;color:var(--muted)}
+.tile .ctx{font-size:12px;color:var(--muted)}
+.tile.warn{border-top-color:var(--sun)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--card);border-radius:10px;border:1px solid var(--line);padding:16px 18px}
+.card h2{font-size:15px;margin:0 0 2px;color:var(--navy)}
+.card .desc{font-size:12px;color:var(--muted);margin-bottom:10px}
+.wide{grid-column:1/-1}
+.obs summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px}
+.obs summary::-webkit-details-marker{display:none}
+.obs summary h2{margin:0}
+.obs summary span{font-size:12px;opacity:.85}
+.obs summary:after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg);transition:transform .2s}
+.obs[open] summary:after{transform:rotate(-135deg)}
+.obsBody{margin-top:12px}
+.obs h3{color:#fff;font-size:14px;margin:18px 0 8px}
+.obs table{background:#fff;border-radius:8px;overflow:hidden;color:var(--ink)}
+.obs td:first-child,.obs td:nth-child(3){white-space:nowrap}
+.obs td a{color:var(--navy);font-weight:700;text-decoration:none}.obs td a:hover{text-decoration:underline}
+.dq{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;background:#FFF3D6;color:#7A5600}
+.obs{background:#2179BC;border-color:#2179BC;color:#fff}.obs h2{color:#fff}.obs .alerts li{color:#fff}.obs .alerts li::marker{color:#FAB913}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+svg text{font-family:inherit}
+.tip{position:fixed;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px rgba(5,62,151,.15);border-radius:8px;padding:8px 10px;font-size:12px;max-width:280px;display:none;z-index:9}
+.tip b{color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;border-bottom:2px solid var(--line);padding:6px 8px}
+td{border-bottom:1px solid var(--line);padding:7px 8px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;background:#E8F0FA;color:var(--navy);font-weight:600}
+.pill.err{background:#FFF3D6;color:#7A5600}
+.alerts li{margin:0 0 10px;line-height:1.45}.alerts{padding-left:18px;margin:0}
+.alerts b{color:var(--navy)}
+.btn{display:inline-block;margin-top:10px;background:var(--navy);color:#fff;padding:9px 16px;border-radius:6px;cursor:pointer;font-weight:600}
+.loader{text-align:center;padding:56px 24px;border:2px dashed #C5D3E8;max-width:620px;margin:40px auto}
+.loader.over{border-color:var(--navy);background:#F2F6FC}
+.loader h2{font-size:20px}
+.hbtn{position:absolute;right:32px;top:26px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);padding:7px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer}
+.hbtn:hover{background:rgba(255,255,255,.24)}
+footer{font-size:11px;color:var(--muted);margin-top:18px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1 id="ttl">Salud del equipo</h1>
+<div class="sub" id="sub">&nbsp;</div><label class="hbtn" id="hbtn" hidden>Cargar otro archivo<input type="file" accept=".csv,.xlsx" hidden onchange="readLocal(this.files[0])"></label></header>
+<main>
+<section class="kpis" id="kpis"></section>
+<section class="grid">
+ <div class="card"><h2>Cycle time por issue</h2><div class="desc">Días desde Start date hasta Delivery day de cada issue entregado</div><div class="legend"><span><i style="background:var(--blue);border-radius:50%"></i>Historias, tareas y gestión</span><span><i style="background:var(--yellow);border-radius:50%"></i>Errores</span></div><svg id="cCt" width="100%" height="250"></svg></div>
+ <div class="card"><h2>Entregas por versión</h2><div class="desc">Issues entregados por sprint</div><svg id="cVer" width="100%" height="276"></svg></div>
+ <div class="card"><h2>Horas invertidas por épica</h2><svg id="cEp" width="100%" height="300"></svg></div>
+ <div class="card"><h2>Horas invertidas por etiqueta</h2><svg id="cLb" width="100%" height="300"></svg></div>
+ <div class="card"><h2>Issues entregados por tipo</h2><svg id="cMix" width="100%" height="200"></svg></div>
+ <div class="card"><h2>Distribución por persona</h2><table id="tPer"></table></div>
+ <div class="card wide"><h2>Issues con mayor cycle time</h2><table id="tSlow"></table></div>
+ <details class="card wide obs"><summary><h2>Observaciones</h2><span id="obsCount"></span></summary><div class="obsBody"><ul class="alerts" id="alerts"></ul><h3>Issues para completar en Jira</h3><table id="tDq"></table></div></details>
+</section>
+</main><div class="tip" id="tip"></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+const DATA_FILES=['datos.xlsx','datos.csv'];
+let ISSUES=[],MEET_HOURS=0,P={};
+const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const day=d=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+const MM={ene:0,feb:1,mar:2,abr:3,may:4,jun:5,jul:6,ago:7,sep:8,oct:9,nov:10,dic:11};
+function toDate(v){if(v instanceof Date)return v;
+ if(typeof v==='string'){const m=v.trim().match(/^(\d{1,2})\/([a-zA-Z]{3})\/(\d{2,4})/);if(m&&MM[m[2].toLowerCase()]!=null)return new Date((m[3].length===2?2000:0)+ +m[3],MM[m[2].toLowerCase()],+m[1])}if(typeof v==='number')return new Date(Math.round((v-25569)*864e5)+new Date().getTimezoneOffset()*6e4);return v?new Date(v):null}
+function load(wb){
+ const sh=wb.Sheets['Datos']||wb.Sheets[wb.SheetNames[0]];
+ let rows=XLSX.utils.sheet_to_json(sh,{defval:'',raw:true});
+ const cnt={};rows.forEach(r=>Object.keys(r).filter(k=>/^Componentes?(_\d+)?$/.test(k)).forEach(k=>{const v=String(r[k]).trim();if(v)cnt[v]=(cnt[v]||0)+1}));
+ const comp=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+ const team=comp?comp[0].replace(/\bCelula\b/i,'Célula').replace(/cion\b/g,'ción'):'';
+ if(rows.length&&('Clave de incidencia' in rows[0]))rows=rows.map(r=>{const lb=Object.keys(r).filter(k=>/^Etiquetas/.test(k)).map(k=>String(r[k]).trim()).filter(Boolean).join('; ');
+  return{'Clave':r['Clave de incidencia'],'Tipo':r['Tipo de Incidencia'],'Resumen':r['Resumen'],'Responsable':r['Persona asignada'],'Estado':r['Estado'],
+   'Versión':r['Versiones corregidas'],'Épica':r['Parent summary'],'Creada':r['Creada'],'Start date':r['Campo personalizado (Fecha de inicio)'],
+   'Delivery day':r['Campo personalizado (Delivery Day)'],'Hs trabajadas':(+r['Tiempo Trabajado']||0)/3600,'Hs estimadas':(+r[Object.keys(r).find(k=>/Estimaci/.test(k))]||0)/3600,'Etiquetas':lb}});
+ rows=rows.filter(r=>r['Clave']&&r['Delivery day']!=='');
+ ISSUES=[];MEET_HOURS=0;
+ rows.forEach(r=>{const res=String(r['Resumen']),h=+r['Hs trabajadas']||0;
+  if(/reuniones/i.test(res)){MEET_HOURS+=h;return}
+  const cr=toDate(r['Creada']),st=toDate(r['Start date']),dl=toDate(r['Delivery day']);
+  const v=String(r['Versión']||'').trim(),lb=String(r['Etiquetas']||'').split(/;\s*/).filter(x=>x&&x!=='REFERENTES'&&x!=='Sin etiqueta').join('; ');
+  ISSUES.push({k:r['Clave'],t:r['Tipo'],s:res,a:String(r['Responsable']||''),v:v==='Sin versión'?'':v,ep:String(r['Épica']||'').trim()||'Sin épica',
+   st:r['Estado'],d:iso(dl),ct:st?day(dl)-day(st):null,lt:cr?day(dl)-day(cr):0,h,e:+r['Hs estimadas']||0,lb:lb||'Sin etiqueta'})});
+ const ds=ISSUES.map(i=>new Date(i.d+'T00:00'));const mn=new Date(Math.min(...ds));
+ const q=Math.floor(mn.getMonth()/3),y=mn.getFullYear();
+ P={q:q+1,y,months:[0,1,2].map(j=>q*3+j),t0:new Date(y,q*3,1),t1:new Date(y,q*3+3,0)};
+ document.getElementById('sub').textContent=`Q${P.q} ${y} · ${MES[P.months[0]]} a ${MES[P.months[2]]}`;
+ document.getElementById('ttl').textContent='Salud del equipo'+(team?' · '+team:'');
+ document.title=(team?team+' · ':'')+`Salud del equipo · Q${P.q} ${y}`;
+ document.getElementById('hbtn').hidden=false;
+ render();}
+function showError(){document.getElementById('sub').innerHTML='&nbsp;';document.querySelector('main').innerHTML=`<div class="card loader" id="drop"><h2>Cargá el export de Jira</h2><p class="desc">Descargá el archivo de los adjuntos de esta página de Confluence y cargalo acá, o arrastralo a este recuadro.</p><label class="btn">Elegir archivo<input type="file" accept=".csv,.xlsx" hidden onchange="readLocal(this.files[0])"></label></div>`;
+ const d=document.getElementById('drop');['dragover','dragenter'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.add('over')}));
+ d.addEventListener('dragleave',()=>d.classList.remove('over'));d.addEventListener('drop',e=>{e.preventDefault();d.classList.remove('over');if(e.dataTransfer.files[0])readLocal(e.dataTransfer.files[0])})}
+function readLocal(f){const r=new FileReader();const csv=/\.csv$/i.test(f.name);r.onload=e=>{document.querySelector('main').innerHTML=MAIN;load(csv?XLSX.read(e.target.result,{type:'string',raw:true}):XLSX.read(e.target.result,{type:'array',cellDates:true}))};csv?r.readAsText(f,'utf-8'):r.readAsArrayBuffer(f)}
+let MAIN;
+window.addEventListener('DOMContentLoaded',()=>{MAIN=document.querySelector('main').innerHTML;
+ const tryFile=i=>i>=DATA_FILES.length?Promise.reject(new Error('No se encontró datos.xlsx ni datos.csv junto al HTML.')):
+  fetch(DATA_FILES[i]+'?v='+Date.now()).then(r=>r.ok?r.arrayBuffer().then(b=>/\.csv$/.test(DATA_FILES[i])?XLSX.read(new TextDecoder('utf-8').decode(b),{type:'string',raw:true}):XLSX.read(b,{type:'array',cellDates:true})):tryFile(i+1)).catch(()=>tryFile(i+1));
+ tryFile(0).then(wb=>load(wb)).catch(()=>showError())});
+function render(){
+const C={navy:'#053E97',blue:'#2179BC',yellow:'#E0A100',ink:'#1B2433',muted:'#5B6678',line:'#E3E8F0'};
+const pct=(a,p)=>{a=[...a].sort((x,y)=>x-y);if(!a.length)return null;const i=(a.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return a[lo]+(a[hi]-a[lo])*(i-lo)};
+const fmt=(n,d=0)=>n==null?'–':n.toLocaleString('es-AR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function txt(p,x,y,s,a={}){const t=el('text',Object.assign({x,y,'font-size':12,fill:C.muted},a),p);t.textContent=s;return t}
+const tip=document.getElementById('tip');
+function hover(node,html){node.addEventListener('mousemove',e=>{tip.innerHTML=html;tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-300)+'px';tip.style.top=(e.clientY+14)+'px'});node.addEventListener('mouseleave',()=>tip.style.display='none')}
+function bar(p,x,y,w,h,fill){ // rounded top only
+  const r=Math.min(4,w/2,h);if(h<=0)return el('rect',{x,y,width:w,height:0},p);
+  return el('path',{d:`M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`,fill},p)}
+
+// ---- KPIs
+const n=ISSUES.length, errs=ISSUES.filter(i=>i.t==='Error').length;
+const ct=ISSUES.map(i=>i.ct).filter(v=>v!=null), lt=ISSUES.map(i=>i.lt);
+const hw=ISSUES.reduce((s,i)=>s+(i.h||0),0);
+const est=ISSUES.filter(i=>i.e>0), ratio=est.length?est.reduce((s,i)=>s+i.h,0)/est.reduce((s,i)=>s+i.e,0):1;
+const ctMed=pct(ct,.5), ctP85=pct(ct,.85);
+const dev=(ratio-1)*100;
+const INFO={
+ ct:'<b>Cycle time</b><br>Días que pasan desde que el equipo empieza a trabajar una tarjeta (Start date) hasta que la entrega (Delivery day). <br><br>El número grande es el valor típico (mediana): la mitad de los issues tardó eso o menos. Abajo, el plazo en el que se resolvió el 85%.',
+ lt:'<b>Lead time</b><br>Días desde que se crea la tarjeta hasta que se entrega. Incluye el tiempo en backlog, así que muestra cuánto espera el negocio desde que pide algo.<br><br>El número grande es el valor típico (mediana): la mitad de los issues tardó eso o menos.',
+ dv:'<b>Desvío de estimación</b><br>Compara horas trabajadas contra horas estimadas, solo en los issues que tenían estimación. Un valor positivo significa que se trabajó más de lo estimado.',
+ p85:'<b>Percentil 85</b><br>El 85% de los issues se resolvió en esa cantidad de días o menos.'};
+const K=[
+ ['main','Issues entregados',null,fmt(n),'en el trimestre'],
+ ['main','Cycle time','ct',fmt(ctMed)+'<small>días</small>','el 85% de los issues, en <b>'+fmt(ctP85)+' días</b> o menos'],
+ ['main','Lead time','lt',fmt(pct(lt,.5))+'<small>días</small>','el 85% de los issues, en <b>'+fmt(pct(lt,.85))+' días</b> o menos'],
+ ['sec','Errores',null,fmt(errs/n*100)+'<small>%</small>',errs+' de '+n+' issues entregados'],
+ ['sec','Desvío de estimación','dv',(dev>=0?'+':'')+fmt(dev)+'<small>%</small>',fmt(est.reduce((s,i)=>s+i.h,0))+' h trabajadas vs. '+fmt(est.reduce((s,i)=>s+i.e,0))+' h estimadas ('+est.length+' issues)'],
+ ['sec','Horas en reuniones',null,fmt(MEET_HOURS/(MEET_HOURS+hw)*100,1)+'<small>%</small>',fmt(MEET_HOURS)+' h de '+fmt(MEET_HOURS+hw)+' h totales']];
+document.getElementById('kpis').innerHTML=K.map(k=>`<div class="kpi ${k[0]}"><div class="lbl">${k[1]}${k[2]?` <span class="info" data-i="${k[2]}">?</span>`:''}</div><div class="val">${k[3]}</div><div class="ctx">${k[4]}</div></div>`).join('');
+document.querySelectorAll('.info').forEach(e=>hover(e,INFO[e.dataset.i]));
+
+// ---- Horas por grupo (épica / etiqueta)
+function hoursBy(id,keysOf){const s=document.getElementById(id),W=s.clientWidth;
+ const g={};ISSUES.forEach(i=>keysOf(i).forEach(k=>g[k]=(g[k]||0)+(i.h||0)));
+ let rows=Object.entries(g).sort((a,b)=>b[1]-a[1]);if(rows.length>7){const o=rows.slice(6).reduce((s,r)=>s+r[1],0);rows=rows.slice(0,6).concat([['Otras',o]])}
+ const m={l:Math.min(250,W*.46),r:56,t:6},bh=24,gap=14,max=Math.max(...rows.map(r=>r[1]));s.setAttribute('height',m.t+rows.length*(bh+gap));
+ const maxCh=Math.floor(m.l/7.2);
+ rows.forEach(([t,h],i)=>{const yy=m.t+i*(bh+gap),w=Math.max(2,(W-m.l-m.r)*h/max);
+  const lab=t.replace(/^(GRUPO - )?GL - /,'');txt(s,m.l-10,yy+bh/2+4,lab.length>maxCh?lab.slice(0,maxCh-1)+'…':lab,{'text-anchor':'end',fill:C.ink});
+  el('path',{d:`M${m.l},${yy}H${m.l+w-4}Q${m.l+w},${yy} ${m.l+w},${yy+4}V${yy+bh-4}Q${m.l+w},${yy+bh} ${m.l+w-4},${yy+bh}H${m.l}Z`,fill:(t==='Otras'||/^Sin /.test(t))?'#9AA7BA':C.navy},s);
+  txt(s,m.l+w+6,yy+bh/2+4,fmt(h)+' h',{fill:C.ink,'font-weight':700});
+  hover(el('rect',{x:0,y:yy-4,width:W,height:bh+8,fill:'transparent'},s),`<b>${t}</b><br>${fmt(h)} h`)});}
+hoursBy('cEp',i=>[i.ep]);
+hoursBy('cLb',i=>(i.lb||'Sin etiqueta').split(/;\s*/));
+
+// ---- Personas
+(function(){const g={};ISSUES.forEach(i=>{const p=i.a||'Sin asignar';(g[p]=g[p]||{n:0,h:0,ct:[]});g[p].n++;g[p].h+=i.h||0;if(i.ct!=null)g[p].ct.push(i.ct)});
+ const rows=Object.entries(g).sort((a,b)=>a[0].localeCompare(b[0]));
+ document.getElementById('tPer').innerHTML='<tr><th>Persona</th><th style="text-align:right">Issues</th><th style="text-align:right">Horas</th><th style="width:34%">% de las horas</th></tr>'+
+ rows.map(([p,d])=>`<tr><td>${p}</td><td class="n">${d.n}</td><td class="n">${fmt(d.h)}</td><td><div style="display:flex;align-items:center;gap:8px"><div style="flex:1;background:#EEF2F7;border-radius:3px;height:8px"><div style="width:${d.h/hw*100}%;background:${C.blue};height:8px;border-radius:3px"></div></div><span style="font-size:12px;width:34px;text-align:right">${fmt(d.h/hw*100)}%</span></div></td></tr>`).join('');})();
+
+// ---- Mix (horizontal)
+(function(){const s=document.getElementById('cMix'),W=s.clientWidth,m={l:130,r:50,t:8};
+ const g={};ISSUES.forEach(i=>g[i.t]=(g[i.t]||0)+1);const rows=Object.entries(g).sort((a,b)=>b[1]-a[1]);
+ const bh=26,gap=14,max=rows[0][1];
+ rows.forEach(([t,c],i)=>{const yy=m.t+i*(bh+gap),w=(W-m.l-m.r)*c/max;
+  txt(s,m.l-10,yy+bh/2+4,t,{'text-anchor':'end',fill:C.ink});
+  el('path',{d:`M${m.l},${yy}H${m.l+w-4}Q${m.l+w},${yy} ${m.l+w},${yy+4}V${yy+bh-4}Q${m.l+w},${yy+bh} ${m.l+w-4},${yy+bh}H${m.l}Z`,fill:t==='Error'?C.yellow:C.blue},s);
+  txt(s,m.l+w+6,yy+bh/2+4,fmt(c/n*100)+'%',{fill:C.ink,'font-weight':700});
+  hover(el('rect',{x:0,y:yy-4,width:W,height:bh+8,fill:'transparent'},s),`<b>${t}</b><br>${c} issues (${fmt(c/n*100)}%)`)});})();
+
+// ---- Cycle time scatter
+(function(){const s=document.getElementById('cCt'),W=s.clientWidth,H=250,m={l:30,r:78,t:14,b:28};
+ const pts=ISSUES.filter(i=>i.ct!=null),t0=P.t0,t1=P.t1;
+ const x=d=>m.l+(W-m.l-m.r)*(new Date(d+'T00:00')-t0)/(t1-t0), max=Math.ceil(Math.max(...pts.map(p=>p.ct))/10)*10+5, y=v=>m.t+(H-m.t-m.b)*(1-v/max);
+ for(let v=0;v<=max;v+=20){el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:C.line},s);txt(s,m.l-6,y(v)+4,v,{'text-anchor':'end','font-size':11})}
+ P.months.forEach(mo=>txt(s,x(iso(new Date(P.y,mo,15))),H-8,MES[mo].slice(0,3),{'text-anchor':'middle'}));
+ [[ctMed,'Típico '+fmt(ctMed)+' d','4 4'],[ctP85,'85% '+fmt(ctP85)+' d','2 3']].forEach(([v,l,da])=>{el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:C.navy,'stroke-width':1.5,'stroke-dasharray':da},s);txt(s,W-m.r+6,y(v)+4,l,{fill:C.navy,'font-weight':600})});
+ pts.forEach(p=>{const c=el('circle',{cx:x(p.d),cy:y(p.ct),r:5.5,fill:p.t==='Error'?C.yellow:C.blue,stroke:'#fff','stroke-width':2},s);
+  const hit=el('circle',{cx:x(p.d),cy:y(p.ct),r:12,fill:'transparent'},s);
+  hover(hit,`<b>${p.k}</b> · ${p.t}<br>${p.s}<br>Cycle time: <b>${p.ct} días</b> · ${p.v||'Sin versión'}`)});})();
+
+// ---- Versiones
+(function(){const s=document.getElementById('cVer'),W=s.clientWidth,H=276,m={l:26,r:8,t:16,b:26};
+ const g={};ISSUES.forEach(i=>{const v=i.v||'Sin versión';g[v]=(g[v]||0)+1});
+ const keys=Object.keys(g).sort((a,b)=>(a==='Sin versión')-(b==='Sin versión')||parseInt(a.slice(2))-parseInt(b.slice(2)));
+ const max=Math.max(...Object.values(g))*1.2,y=v=>m.t+(H-m.t-m.b)*(1-v/max),step=(W-m.l-m.r)/keys.length,bw=step*.6;
+ [0,2,4,6].forEach(v=>{el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:C.line},s);txt(s,m.l-6,y(v)+4,v,{'text-anchor':'end','font-size':11})});
+ keys.forEach((k,i)=>{const x=m.l+step*i+(step-bw)/2;bar(s,x,y(g[k]),bw,y(0)-y(g[k]),k==='Sin versión'?'#9AA7BA':C.blue);
+  txt(s,x+bw/2,y(g[k])-5,g[k],{'text-anchor':'middle',fill:C.ink,'font-weight':700});
+  txt(s,x+bw/2,H-8,k==='Sin versión'?'S/V':k,{'text-anchor':'middle','font-size':11});
+  hover(el('rect',{x:m.l+step*i,y:m.t,width:step,height:H-m.t-m.b,fill:'transparent'},s),`<b>${k}</b><br>${g[k]} entregados`)});})();
+
+// ---- Alertas
+const zero=ISSUES.filter(i=>i.ct===0).length, noStart=ISSUES.filter(i=>i.ct==null).length;
+document.getElementById('alerts').innerHTML=[
+ 'Errores por mes: '+P.months.map(mo=>MES[mo].toLowerCase()+' '+ISSUES.filter(i=>i.t==='Error'&&+i.d.slice(5,7)===mo+1).length).join(', ')+'.',
+ `Solo ${est.length} de ${n} issues tienen estimación de horas.`,
+ `El 15% de los issues tarda más de ${fmt(ctP85)} días: revisar qué los frena.`,
+ `Abajo, los issues con datos faltantes o inconsistentes para corregir en Jira.`].map(s=>`<li>${s}</li>`).join('');
+
+// ---- Tabla
+const slow=ISSUES.filter(i=>i.ct!=null).sort((a,b)=>b.ct-a.ct).slice(0,6);
+document.getElementById('tSlow').innerHTML='<tr><th>Clave</th><th>Resumen</th><th>Tipo</th><th>Versión</th><th style="text-align:right">Cycle time</th><th style="text-align:right">Horas</th></tr>'+
+ slow.map(i=>`<tr><td><b>${i.k}</b></td><td>${i.s}</td><td><span class="pill ${i.t==='Error'?'err':''}">${i.t}</span></td><td>${i.v||'–'}</td><td class="n">${i.ct} d</td><td class="n">${fmt(i.h)}</td></tr>`).join('');
+
+// ---- Calidad del dato
+(function(){const JIRA='https://arcor-saic.atlassian.net/browse/';
+ const rows=ISSUES.map(i=>{const p=[];
+  if(!i.a)p.push('Sin persona asignada');
+  if(!i.h)p.push('Sin horas registradas');else if(i.h<0.1)p.push('Horas mal cargadas ('+Math.round(i.h*60)+' min)');
+  if(i.ct==null)p.push('Sin Start date');else if(i.ct===0)p.push('Start date igual a Delivery day');
+  if(i.lt<0)p.push('Delivery day anterior a la creación');
+  if(!i.v||i.v==='Sin versión')p.push('Sin versión');
+  if(!i.lb||i.lb==='Sin etiqueta')p.push('Sin etiqueta');
+  if(!i.ep||i.ep==='Sin épica')p.push('Sin épica');
+  if(i.st!=='Finalizada')p.push('Entregado pero en estado "'+i.st+'"');
+  return[i,p]}).filter(r=>r[1].length).sort((a,b)=>b[1].length-a[1].length||a[0].k.localeCompare(b[0].k));
+ document.getElementById('obsCount').textContent=rows.length+' issues para completar en Jira';
+ document.getElementById('tDq').innerHTML='<tr><th>Clave</th><th>Resumen</th><th>Responsable</th><th>Qué falta o revisar</th></tr>'+
+  rows.map(([i,p])=>`<tr><td><a href="${JIRA+i.k}" target="_blank">${i.k}</a></td><td>${i.s}</td><td>${i.a||'–'}</td><td>${p.map(x=>`<span class="dq">${x}</span>`).join('')}</td></tr>`).join('');})();
+}
+</script></body></html>
